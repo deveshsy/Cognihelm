@@ -3,6 +3,7 @@ uvicorn
 pydantic
 requests
 pyjwt[crypto]
+pynacl
 python-multipart
 pydantic-settings
 pytest

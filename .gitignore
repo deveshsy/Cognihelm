@@ -1,6 +1,7 @@
 .env
 venv/
 .venv/
+*.db
 __pycache__/
 ngrok
 *.log

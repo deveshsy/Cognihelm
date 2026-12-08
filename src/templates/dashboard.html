@@ -22,20 +22,10 @@
         }
     </script>
     <style>
-        /* Glowing scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1e293b;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #06b6d4;
-        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
     </style>
 </head>
 <body class="h-full font-sans antialiased selection:bg-cyan-500 selection:text-slate-900">
@@ -45,7 +35,6 @@
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex h-16 items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <!-- Icon -->
                         <div class="flex h-10 w-10 items-center justify-between rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 p-2 shadow-lg shadow-cyan-500/20">
                             <svg class="h-6 w-6 text-slate-950 font-bold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -55,15 +44,19 @@
                             CogniHelm
                         </span>
                         <span class="rounded-full bg-cyan-500/10 px-2.5 py-0.5 text-xs font-semibold text-cyan-400 ring-1 ring-inset ring-cyan-500/20">
-                            Enterprise Console
+                            Compliance Console
                         </span>
                     </div>
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800/80 px-3 py-2 rounded-lg border border-slate-700/50 cursor-pointer select-none">
+                            <input type="checkbox" id="auto-refresh-toggle" checked onchange="toggleAutoRefresh()" class="accent-cyan-500 rounded">
+                            <span>Live Stream (3s)</span>
+                        </label>
                         <button onclick="fetchLogs()" class="group flex items-center gap-2 rounded-lg bg-slate-800 px-3.5 py-2 text-sm font-semibold text-slate-200 shadow hover:bg-slate-700 hover:text-white transition-all duration-200 active:scale-95 border border-slate-700/50">
                             <svg class="h-4 w-4 text-slate-400 group-hover:text-cyan-400 group-hover:rotate-180 transition-all duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18.25" />
                             </svg>
-                            Refresh Logs
+                            Refresh
                         </button>
                     </div>
                 </div>
@@ -72,30 +65,134 @@
 
         <!-- Main Body -->
         <main class="flex-grow py-8">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
                 <!-- Overview Header Card -->
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 p-8 shadow-2xl mb-8">
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 p-6 sm:p-8 shadow-2xl">
                     <div class="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-cyan-500/10 blur-3xl"></div>
                     <div class="absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-indigo-500/10 blur-3xl"></div>
-                    
-                    <div class="relative">
-                        <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                            Immutable HITL Audit Stream
-                        </h1>
-                        <p class="mt-2 text-lg text-slate-400 max-w-3xl">
-                            Real-time forensic verification ledger for autonomous agents. Cross-checking compliance states, signatures, and payload hashes in accordance with EU AI Act Article 12.
-                        </p>
+
+                    <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                                Immutable HITL Audit Stream
+                            </h1>
+                            <p class="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
+                                Real-time cryptographic guardrail for autonomous AI agents. Every high-risk action is paused, signed by a human, locked against double-voting, and verified with SHA-256 in accordance with <span class="text-cyan-400 font-medium">EU AI Act Article 12</span>.
+                            </p>
+                        </div>
+                        <button onclick="toggleDemoPanel()" class="self-start lg:self-center rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 hover:from-cyan-500 hover:to-blue-500 transition-all">
+                            Toggle Live Demo Sandbox
+                        </button>
                     </div>
                 </div>
 
+                <!-- KPI Summary Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+                        <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Total Ledger Events</div>
+                        <div id="stat-total" class="mt-1 text-2xl font-bold text-white">0</div>
+                    </div>
+                    <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
+                        <div class="text-xs font-medium uppercase tracking-wider text-emerald-400">Approved</div>
+                        <div id="stat-approved" class="mt-1 text-2xl font-bold text-emerald-300">0</div>
+                    </div>
+                    <div class="rounded-xl border border-rose-500/20 bg-rose-500/5 p-4">
+                        <div class="text-xs font-medium uppercase tracking-wider text-rose-400">Rejected</div>
+                        <div id="stat-rejected" class="mt-1 text-2xl font-bold text-rose-300">0</div>
+                    </div>
+                    <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
+                        <div class="text-xs font-medium uppercase tracking-wider text-amber-400">Pending (Paused)</div>
+                        <div id="stat-pending" class="mt-1 text-2xl font-bold text-amber-300">0</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Live HITL Demo Sandbox -->
+                <section id="demo-sandbox" class="rounded-2xl border border-cyan-500/30 bg-slate-900/60 p-6 shadow-xl space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-cyan-300 flex items-center gap-2">
+                                <span>Live HITL Demo Sandbox</span>
+                                <span class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-400">Phases 1–3 Interactive</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">
+                                Demonstrates an AI agent pausing for human approval, real cryptographic webhook verification, circuit breaker locking, and SHA-256 tamper detection.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">Preset:</span>
+                            <select id="demo-preset" onchange="loadPreset()" class="bg-slate-950 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                                <option value="finance">Finance Bot: Wire $45,000</option>
+                                <option value="hr">HR Bot: Revoke Employee Access</option>
+                                <option value="support">Support Bot: Issue $1,200 Refund</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <!-- Step 1: AI Agent Request -->
+                        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Step 1 · AI Requests Permission</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="demo-agent" type="text" value="Finance_AI_Agent" placeholder="Agent Name" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                                <input id="demo-action" type="text" value="execute_wire_transfer" placeholder="Action" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                            </div>
+                            <textarea id="demo-payload" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200">{"amount": 45000, "currency": "USD", "destination": "Offshore_Acct_99182"}</textarea>
+                            <button onclick="demoSubmitTask()" class="w-full rounded-lg bg-cyan-600 hover:bg-cyan-500 px-3 py-2 text-xs font-semibold text-white transition">
+                                1. Simulate AI Request (Pause &amp; Hash)
+                            </button>
+                            <div id="demo-step1-status" class="text-xs text-slate-400 min-h-[20px]"></div>
+                        </div>
+
+                        <!-- Step 2: Human Decision & Circuit Breaker -->
+                        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Step 2 · Human Sign-Off &amp; Circuit Breaker</div>
+                            <input id="demo-task-id" type="text" placeholder="Active Task ID (auto-filled)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200">
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="demo-platform" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                                    <option value="slack">Slack (HMAC-SHA256)</option>
+                                    <option value="discord">Discord (Ed25519)</option>
+                                    <option value="whatsapp">WhatsApp (HMAC-SHA256)</option>
+                                    <option value="telegram">Telegram (Secret Token)</option>
+                                    <option value="teams">MS Teams (JWT)</option>
+                                </select>
+                                <input id="demo-auditor" type="text" value="Prof. Compliance" placeholder="Auditor Name" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="demoSendDecision('APPROVED')" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-xs font-semibold text-white transition">
+                                    Approve
+                                </button>
+                                <button onclick="demoSendDecision('REJECTED')" class="rounded-lg bg-rose-600 hover:bg-rose-500 px-3 py-2 text-xs font-semibold text-white transition">
+                                    Reject
+                                </button>
+                            </div>
+                            <div id="demo-step2-status" class="text-xs text-slate-400 min-h-[20px]">Tip: Click Approve twice to trigger the Circuit Breaker lock.</div>
+                        </div>
+
+                        <!-- Step 3: SHA-256 Interlock Check -->
+                        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-amber-400">Step 3 · SHA-256 Tamper Detection</div>
+                            <p class="text-xs text-slate-400">
+                                Before executing, the AI verifies the payload wasn't altered after human approval.
+                            </p>
+                            <div class="space-y-2">
+                                <button onclick="demoVerifyInterlock(false)" class="w-full rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-100 transition">
+                                    Verify Original Payload (Safe)
+                                </button>
+                                <button onclick="demoVerifyInterlock(true)" class="w-full rounded-lg bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 px-3 py-2 text-xs font-semibold text-amber-300 transition">
+                                    Simulate Tampered Payload ($999,999)
+                                </button>
+                            </div>
+                            <div id="demo-step3-status" class="text-xs text-slate-400 min-h-[20px]"></div>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- Auditor Search & Controls Bar -->
-                <div class="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center bg-slate-900/40 p-4 border border-slate-800/80 rounded-2xl backdrop-blur">
+                <div class="flex flex-col md:flex-row gap-4 justify-between items-center bg-slate-900/40 p-4 border border-slate-800/80 rounded-2xl backdrop-blur">
                     <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                        <!-- Search Bar -->
                         <div class="relative flex-grow sm:flex-grow-0 sm:w-80">
                             <input type="text" id="search-input" oninput="applyFilters()" placeholder="Search Task ID or Hash..." class="w-full bg-slate-950/60 border border-slate-800 text-slate-100 placeholder-slate-500 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500/60 transition-all duration-200">
                         </div>
-                        <!-- Status Dropdown -->
                         <div class="sm:w-48">
                             <select id="status-filter" onchange="applyFilters()" class="w-full bg-slate-950/60 border border-slate-800 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500/60 transition-all duration-200 cursor-pointer">
                                 <option value="ALL">All Statuses</option>
@@ -105,7 +202,6 @@
                             </select>
                         </div>
                     </div>
-                    <!-- CSV Export Button -->
                     <button onclick="exportToCSV()" class="w-full md:w-auto flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-cyan-500 transition-all duration-200 active:scale-95 border border-cyan-500/30">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -128,8 +224,8 @@
                             </svg>
                         </div>
                     </div>
-                    
-                    <div class="overflow-x-auto min-h-[400px]">
+
+                    <div class="overflow-x-auto min-h-[320px]">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-800 bg-slate-950/40 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -138,12 +234,10 @@
                                     <th class="px-6 py-4">Actor</th>
                                     <th class="px-6 py-4">Status</th>
                                     <th class="px-6 py-4">Payload Hash</th>
-                                    <th class="px-6 py-4">Details & Metadata</th>
+                                    <th class="px-6 py-4">Details &amp; Metadata</th>
                                 </tr>
                             </thead>
-                            <tbody id="logs-tbody" class="divide-y divide-slate-800/60 text-sm">
-                                <!-- Dynamic rows go here -->
-                            </tbody>
+                            <tbody id="logs-tbody" class="divide-y divide-slate-800/60 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -153,201 +247,293 @@
         <!-- Footer -->
         <footer class="border-t border-slate-800/80 bg-slate-950/80 py-6">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
-                CogniHelm Middleware © 2026. Certified Immutable Audit Trail.
+                CogniHelm Middleware © 2026 · EU AI Act Article 12 Immutable Audit Trail.
             </div>
         </footer>
     </div>
 
-    <!-- UI Interaction Scripts -->
     <script>
-        // Global in-memory storage of logs
         let allLogs = [];
+        let refreshTimer = null;
+
+        const PRESETS = {
+            finance: {
+                agent: 'Finance_AI_Agent',
+                action: 'execute_wire_transfer',
+                payload: { amount: 45000, currency: 'USD', destination: 'Offshore_Acct_99182' }
+            },
+            hr: {
+                agent: 'HR_Ops_Agent',
+                action: 'revoke_employee_access',
+                payload: { employee_id: 'emp_9021', systems: ['AWS_Prod', 'Payroll_DB'], urgent: true }
+            },
+            support: {
+                agent: 'Support_Refund_Agent',
+                action: 'issue_customer_refund',
+                payload: { order_id: 'ORD-77412', amount: 1200, currency: 'USD' }
+            }
+        };
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         function formatEpoch(ms) {
             if (!ms) return '-';
-            const date = new Date(ms);
-            return date.toLocaleString('en-US', { 
-                year: 'numeric', 
-                month: 'short', 
-                day: '2-digit', 
-                hour: '2-digit', 
-                minute: '2-digit', 
-                second: '2-digit',
-                hour12: false
+            return new Date(ms).toLocaleString('en-US', {
+                year: 'numeric', month: 'short', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
             });
+        }
+
+        function toggleDemoPanel() {
+            document.getElementById('demo-sandbox').classList.toggle('hidden');
+        }
+
+        function loadPreset() {
+            const p = PRESETS[document.getElementById('demo-preset').value];
+            document.getElementById('demo-agent').value = p.agent;
+            document.getElementById('demo-action').value = p.action;
+            document.getElementById('demo-payload').value = JSON.stringify(p.payload, null, 2);
+        }
+
+        async function demoSubmitTask() {
+            const statusEl = document.getElementById('demo-step1-status');
+            let payloadObj;
+            try {
+                payloadObj = JSON.parse(document.getElementById('demo-payload').value);
+            } catch (e) {
+                statusEl.innerHTML = '<span class="text-rose-400">Invalid JSON payload.</span>';
+                return;
+            }
+            statusEl.innerHTML = '<span class="text-cyan-400">Sending to Gateway...</span>';
+            try {
+                const res = await fetch('/api/demo/submit-task', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        agent_name: document.getElementById('demo-agent').value,
+                        action: document.getElementById('demo-action').value,
+                        payload: payloadObj,
+                        channel: document.getElementById('demo-platform').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Submission failed');
+                document.getElementById('demo-task-id').value = data.task_id;
+                statusEl.innerHTML = `<span class="text-amber-300">PAUSED (${escapeHtml(data.task_id)}) · Hash: <code>${escapeHtml(data.payload_hash.slice(0, 12))}...</code></span>`;
+                await fetchLogs();
+            } catch (e) {
+                statusEl.innerHTML = `<span class="text-rose-400">${escapeHtml(e.message)}</span>`;
+            }
+        }
+
+        async function demoSendDecision(decision) {
+            const taskId = document.getElementById('demo-task-id').value.trim();
+            const statusEl = document.getElementById('demo-step2-status');
+            if (!taskId) {
+                statusEl.innerHTML = '<span class="text-rose-400">Run Step 1 first to generate a Task ID.</span>';
+                return;
+            }
+            const platform = document.getElementById('demo-platform').value;
+            const auditor = document.getElementById('demo-auditor').value || 'Compliance Officer';
+            statusEl.innerHTML = '<span class="text-cyan-400">Signing & sending webhook...</span>';
+            try {
+                const res = await fetch('/api/demo/send-decision', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task_id: taskId, platform, decision, auditor })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Webhook failed');
+                if (data.status === 'locked') {
+                    statusEl.innerHTML = `<span class="text-amber-300 font-semibold">🔒 CIRCUIT BREAKER LOCKED: Task already resolved!</span>`;
+                } else {
+                    statusEl.innerHTML = `<span class="text-emerald-300">✅ Signed (${escapeHtml(platform)}) → ${escapeHtml(data.decision)}</span>`;
+                }
+                await fetchLogs();
+            } catch (e) {
+                statusEl.innerHTML = `<span class="text-rose-400">${escapeHtml(e.message)}</span>`;
+            }
+        }
+
+        async function demoVerifyInterlock(tamper) {
+            const taskId = document.getElementById('demo-task-id').value.trim();
+            const statusEl = document.getElementById('demo-step3-status');
+            if (!taskId) {
+                statusEl.innerHTML = '<span class="text-rose-400">Run Step 1 first to generate a Task ID.</span>';
+                return;
+            }
+            let payloadObj;
+            try {
+                payloadObj = JSON.parse(document.getElementById('demo-payload').value);
+            } catch (e) {
+                statusEl.innerHTML = '<span class="text-rose-400">Invalid JSON payload.</span>';
+                return;
+            }
+            if (tamper) {
+                payloadObj = { ...payloadObj, amount: 999999, tampered: true };
+            }
+            try {
+                const res = await fetch('/api/demo/verify-interlock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task_id: taskId, payload: payloadObj })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Verification failed');
+                if (data.verified) {
+                    statusEl.innerHTML = `<span class="text-emerald-400 font-semibold">✅ INTERLOCK VERIFIED: ${escapeHtml(data.reason)}</span>`;
+                } else {
+                    statusEl.innerHTML = `<span class="text-rose-400 font-semibold">🚨 TAMPERING DETECTED: ${escapeHtml(data.reason)}</span>`;
+                }
+            } catch (e) {
+                statusEl.innerHTML = `<span class="text-rose-400">${escapeHtml(e.message)}</span>`;
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/stats');
+                if (!res.ok) return;
+                const s = await res.json();
+                document.getElementById('stat-total').textContent = s.total ?? 0;
+                document.getElementById('stat-approved').textContent = s.approved ?? 0;
+                document.getElementById('stat-rejected').textContent = s.rejected ?? 0;
+                document.getElementById('stat-pending').textContent = s.pending ?? 0;
+            } catch (_) {}
         }
 
         async function fetchLogs() {
             const loader = document.getElementById('loader');
             loader.classList.remove('hidden');
-            
             try {
-                const response = await fetch('/api/logs');
-                if (!response.ok) throw new Error('API request failed');
-                
-                allLogs = await response.json();
+                const [logsRes] = await Promise.all([fetch('/api/logs'), fetchStats()]);
+                if (!logsRes.ok) throw new Error('API request failed');
+                allLogs = await logsRes.json();
                 applyFilters();
             } catch (error) {
                 console.error(error);
-                const tbody = document.getElementById('logs-tbody');
-                tbody.innerHTML = `
+                document.getElementById('logs-tbody').innerHTML = `
                     <tr>
                         <td colspan="6" class="px-6 py-12 text-center text-rose-400 bg-rose-500/5 border border-rose-950/20">
-                            <div class="flex flex-col items-center gap-2">
-                                <svg class="h-8 w-8 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                </svg>
-                                <span class="font-semibold">Error Loading Ledger Logs:</span>
-                                <span class="text-xs text-rose-300/80">${error.message}</span>
-                            </div>
+                            <span class="font-semibold">Error Loading Ledger Logs:</span>
+                            <span class="text-xs text-rose-300/80">${escapeHtml(error.message)}</span>
                         </td>
-                    </tr>
-                `;
+                    </tr>`;
             } finally {
                 loader.classList.add('hidden');
+            }
+        }
+
+        function toggleAutoRefresh() {
+            const enabled = document.getElementById('auto-refresh-toggle').checked;
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+                refreshTimer = null;
+            }
+            if (enabled) {
+                refreshTimer = setInterval(fetchLogs, 3000);
             }
         }
 
         function applyFilters() {
             const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
             const statusVal = document.getElementById('status-filter').value;
-            
             const filteredLogs = allLogs.filter(log => {
                 const taskId = (log.task_id || '').toLowerCase();
                 const hash = (log.payload_hash || '').toLowerCase();
                 const status = log.status || 'PENDING';
-                
-                const matchesSearch = taskId.includes(searchVal) || hash.includes(searchVal);
-                const matchesStatus = statusVal === 'ALL' || status === statusVal;
-                
-                return matchesSearch && matchesStatus;
+                return (taskId.includes(searchVal) || hash.includes(searchVal)) &&
+                       (statusVal === 'ALL' || status === statusVal);
             });
-            
             renderLogs(filteredLogs);
         }
 
         function renderLogs(logs) {
             const tbody = document.getElementById('logs-tbody');
             tbody.innerHTML = '';
-            
             if (logs.length === 0) {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="6" class="px-6 py-12 text-center text-slate-500">
-                            <div class="flex flex-col items-center gap-2">
-                                <svg class="h-8 w-8 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
-                                </svg>
-                                <span>No ledger entries found.</span>
-                            </div>
+                            No ledger entries yet. Use the Live HITL Demo Sandbox above to simulate an AI action!
                         </td>
-                    </tr>
-                `;
+                    </tr>`;
                 return;
             }
-            
             logs.forEach(log => {
                 const status = log.status || 'PENDING';
-                let badgeClass = '';
-                
-                if (status === 'APPROVED') {
-                    badgeClass = 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/20';
-                } else if (status === 'REJECTED') {
-                    badgeClass = 'bg-rose-500/10 text-rose-400 ring-rose-500/20';
-                } else { // PENDING
-                    badgeClass = 'bg-amber-500/10 text-amber-400 ring-amber-500/20';
-                }
-                
-                // Extract Actor Identity (Awaiting Action if PENDING)
+                let badgeClass = 'bg-amber-500/10 text-amber-400 ring-amber-500/20';
+                if (status === 'APPROVED') badgeClass = 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/20';
+                else if (status === 'REJECTED') badgeClass = 'bg-rose-500/10 text-rose-400 ring-rose-500/20';
+
                 let actor = 'Awaiting Action';
                 if (status === 'APPROVED' || status === 'REJECTED') {
                     actor = log.metadata?.auditor || 'Unknown Auditor';
+                } else if (log.metadata?.agent) {
+                    actor = `Agent: ${log.metadata.agent}`;
                 }
-                
-                const hash = log.payload_hash 
-                    ? `<code class="font-mono text-xs text-slate-300 bg-slate-800/60 border border-slate-700/40 rounded px-1.5 py-0.5 shadow-sm">${log.payload_hash.substring(0, 16)}...</code>` 
-                    : '<span class="text-slate-600">-</span>';
-                    
-                const metadataStr = log.metadata ? JSON.stringify(log.metadata, null, 2) : '{}';
 
-                const rowHtml = `
+                const hash = log.payload_hash
+                    ? `<code class="font-mono text-xs text-slate-300 bg-slate-800/60 border border-slate-700/40 rounded px-1.5 py-0.5 shadow-sm">${escapeHtml(log.payload_hash.substring(0, 16))}...</code>`
+                    : '<span class="text-slate-600">-</span>';
+
+                const metadataStr = escapeHtml(log.metadata ? JSON.stringify(log.metadata, null, 2) : '{}');
+
+                tbody.insertAdjacentHTML('beforeend', `
                     <tr class="hover:bg-slate-900/40 transition-colors duration-150 group">
-                        <td class="px-6 py-4 font-semibold text-slate-200 group-hover:text-cyan-400 transition-colors">
-                            ${log.task_id}
-                        </td>
-                        <td class="px-6 py-4 text-slate-400 font-mono text-xs">
-                            ${formatEpoch(log.timestamp)}
-                        </td>
-                        <td class="px-6 py-4 text-slate-300 font-medium">
-                            ${actor}
-                        </td>
-                        <td class="px-6 py-4">
-                            <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${badgeClass}">
-                                ${status}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4">
-                            ${hash}
-                        </td>
+                        <td class="px-6 py-4 font-semibold text-slate-200 group-hover:text-cyan-400 transition-colors">${escapeHtml(log.task_id)}</td>
+                        <td class="px-6 py-4 text-slate-400 font-mono text-xs">${escapeHtml(formatEpoch(log.timestamp))}</td>
+                        <td class="px-6 py-4 text-slate-300 font-medium">${escapeHtml(actor)}</td>
+                        <td class="px-6 py-4"><span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${badgeClass}">${escapeHtml(status)}</span></td>
+                        <td class="px-6 py-4">${hash}</td>
                         <td class="px-6 py-4 max-w-xs">
                             <details class="cursor-pointer group/details text-xs">
-                                <summary class="text-slate-500 group-hover/details:text-slate-300 font-medium select-none outline-none">
-                                    View Details
-                                </summary>
+                                <summary class="text-slate-500 group-hover/details:text-slate-300 font-medium select-none outline-none">View Details</summary>
                                 <pre class="mt-2 p-2 rounded-lg bg-slate-950/80 border border-slate-800 text-cyan-400/90 font-mono overflow-x-auto text-[11px] leading-relaxed shadow-inner max-h-40">${metadataStr}</pre>
                             </details>
                         </td>
-                    </tr>
-                `;
-                tbody.insertAdjacentHTML('beforeend', rowHtml);
+                    </tr>`);
             });
         }
 
         function exportToCSV() {
-            // Apply the current search/status filters to export only visible rows
             const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
             const statusVal = document.getElementById('status-filter').value;
-            
             const filteredLogs = allLogs.filter(log => {
                 const taskId = (log.task_id || '').toLowerCase();
                 const hash = (log.payload_hash || '').toLowerCase();
                 const status = log.status || 'PENDING';
-                
-                const matchesSearch = taskId.includes(searchVal) || hash.includes(searchVal);
-                const matchesStatus = statusVal === 'ALL' || status === statusVal;
-                
-                return matchesSearch && matchesStatus;
+                return (taskId.includes(searchVal) || hash.includes(searchVal)) &&
+                       (statusVal === 'ALL' || status === statusVal);
             });
-
             if (filteredLogs.length === 0) {
                 alert("No visible data available to export.");
                 return;
             }
-
-            // Create CSV header & rows
             const headers = ["Task ID", "Timestamp", "ISO Date", "Actor", "Status", "Payload Hash"];
             const csvRows = filteredLogs.map(log => {
                 const status = log.status || 'PENDING';
-                let actor = 'Awaiting Action';
-                if (status === 'APPROVED' || status === 'REJECTED') {
-                    actor = log.metadata?.auditor || 'Unknown Auditor';
-                }
+                const actor = (status === 'APPROVED' || status === 'REJECTED')
+                    ? (log.metadata?.auditor || 'Unknown Auditor')
+                    : (log.metadata?.agent ? `Agent: ${log.metadata.agent}` : 'Awaiting Action');
                 const isoDate = new Date(log.timestamp).toISOString();
-                
-                // Escape cells for CSV safety
                 return [
-                    `"${log.task_id.replace(/"/g, '""')}"`,
+                    `"${String(log.task_id).replace(/"/g, '""')}"`,
                     log.timestamp,
                     `"${isoDate}"`,
-                    `"${actor.replace(/"/g, '""')}"`,
+                    `"${String(actor).replace(/"/g, '""')}"`,
                     `"${status}"`,
-                    `"${(log.payload_hash || '').replace(/"/g, '""')}"`
+                    `"${String(log.payload_hash || '').replace(/"/g, '""')}"`
                 ];
             });
-
-            const csvContent = [headers.join(","), ...csvRows.map(row => row.join(","))].join("\n");
-            
-            // Build temporary download link
+            const csvContent = [headers.join(","), ...csvRows.map(r => r.join(","))].join("\n");
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -358,8 +544,10 @@
             document.body.removeChild(link);
         }
 
-        // Load initially
-        window.addEventListener('DOMContentLoaded', fetchLogs);
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchLogs();
+            toggleAutoRefresh();
+        });
     </script>
 </body>
 </html>

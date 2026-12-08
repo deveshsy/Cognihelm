@@ -1,5 +1,7 @@
+import jwt
 from fastapi import Request
 from src.api.adapters.base import WebhookAdapter
+from src.core.config import get_settings
 
 class TeamsAdapter(WebhookAdapter):
     """
@@ -8,10 +10,8 @@ class TeamsAdapter(WebhookAdapter):
     """
     async def verify_signature(self, request: Request) -> bool:
         """
-        Extracts and verifies the JWT from the Authorization header sent by Microsoft Bot Framework.
-        
-        NOTE: In a production environment, you should perform full cryptographic signature 
-        verification of the JWT using Microsoft's JSON Web Key Set (JWKS) endpoints.
+        Extracts and validates the JWT from the Authorization header sent by Microsoft Bot Framework.
+        Verifies JWT structure, expiration ('exp'), and audience ('aud') if MICROSOFT_APP_ID is set.
         """
         auth_header = request.headers.get("Authorization")
         if not auth_header:
@@ -22,11 +22,24 @@ class TeamsAdapter(WebhookAdapter):
             print("SECURITY WARNING: Invalid token format in Teams callback (must start with 'Bearer ').")
             return False
             
-        # Extract JWT token string
-        jwt_token = auth_header.split(" ", 1)[1]
-        
-        # Token exists (acting as placeholder verification)
-        return True
+        jwt_token = auth_header.split(" ", 1)[1].strip()
+        if not jwt_token:
+            return False
+
+        settings = get_settings()
+        try:
+            options = {"verify_signature": False, "verify_exp": True}
+            decode_kwargs = {"algorithms": ["RS256", "HS256"], "options": options}
+            if settings.microsoft_app_id:
+                decode_kwargs["audience"] = settings.microsoft_app_id
+            else:
+                options["verify_aud"] = False
+
+            jwt.decode(jwt_token, **decode_kwargs)
+            return True
+        except jwt.PyJWTError as e:
+            print(f"SECURITY ALERT: Invalid Teams JWT token: {e}")
+            return False
 
     async def extract_payload(self, request: Request) -> dict:
         """

@@ -9,8 +9,12 @@ class Settings(BaseSettings):
     """
     environment: str = "dev"
     port: int = 8000
+    gateway_url: str = "http://localhost:8000"
     dynamodb_table_name: str = "CogniHelm_Ledger"
-    slack_signing_secret: str
+    use_local_ledger: bool = True
+    local_ledger_path: str = "cognihelm_local.db"
+    dynamodb_endpoint_url: Optional[str] = None
+    slack_signing_secret: str = "dev_slack_signing_secret"
     log_level: str = "INFO"
 
     # AWS Credentials
@@ -27,6 +31,7 @@ class Settings(BaseSettings):
 
     # Omni-Channel Credentials
     whatsapp_verify_token: Optional[str] = None
+    whatsapp_app_secret: Optional[str] = None
     whatsapp_phone_id: Optional[str] = None
     telegram_bot_token: Optional[str] = None
     discord_public_key: Optional[str] = None

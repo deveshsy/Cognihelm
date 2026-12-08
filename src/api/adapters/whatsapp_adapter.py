@@ -36,8 +36,7 @@ class WhatsappAdapter(WebhookAdapter):
         body = await request.body()
 
         # In production, Meta signs payloads using the Meta App Secret.
-        # We reuse the whatsapp_verify_token config as a placeholder key here.
-        key = settings.whatsapp_verify_token or "whatsapp-app-secret"
+        key = settings.whatsapp_app_secret or settings.whatsapp_verify_token or "whatsapp-app-secret"
         computed_sig = hmac.new(
             key.encode("utf-8"),
             body,

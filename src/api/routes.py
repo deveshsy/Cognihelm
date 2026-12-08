@@ -1,5 +1,12 @@
+import time
+from typing import Optional
 from fastapi import APIRouter, Request, HTTPException
-from src.db.aws_ledger import append_ledger_entry, get_latest_task_status
+from pydantic import BaseModel, Field
+from src.db.aws_ledger import (
+    append_ledger_entry,
+    compute_payload_hash,
+    get_latest_task_status,
+)
 from src.services.circuit_breaker import is_task_resolved
 from src.core.config import get_settings
 from src.api.adapters.slack_adapter import SlackAdapter
@@ -10,6 +17,20 @@ from src.api.adapters.discord_adapter import DiscordAdapter
 
 settings = get_settings()
 router = APIRouter()
+
+
+class TaskSubmissionRequest(BaseModel):
+    """Payload to register a high-risk AI agent action for HITL approval."""
+    task_id: Optional[str] = None
+    agent_name: str = Field(default="Autonomous_Agent", min_length=1)
+    action: str = Field(min_length=1)
+    payload: dict = Field(default_factory=dict)
+    channel: str = Field(default="console")
+
+
+class InterlockVerifyRequest(BaseModel):
+    """Payload to verify against the immutable ledger's SHA-256 hash."""
+    payload: dict
 
 adapters = {
     "slack": SlackAdapter(),
@@ -50,6 +71,9 @@ async def handle_webhook_callback(platform: str, request: Request):
 
     # Extract standard payload properties via the selected adapter
     extracted = await adapter.extract_payload(request)
+    if extracted.get("ping"):
+        return {"type": 1}
+
     task_id = extracted.get("task_id")
     status = extracted.get("status")
     user_name = extracted.get("user_name", "Auditor")
@@ -113,3 +137,58 @@ async def check_task_status(task_id: str):
     elif record.get("status") == "REJECTED":
         response_data["denied_at"] = record.get("timestamp")
     return response_data
+
+
+@router.post("/v1/tasks")
+async def submit_task(req: TaskSubmissionRequest):
+    """Registers a high-risk AI action as PENDING with a SHA-256 payload hash."""
+    task_id = req.task_id or f"TASK#{int(time.time() * 1000)}"
+    if is_task_resolved(task_id):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Task '{task_id}' is already resolved and locked by Circuit Breaker.",
+        )
+
+    payload_hash = compute_payload_hash(req.payload)
+    append_ledger_entry(
+        task_id=task_id,
+        status="PENDING",
+        metadata={
+            "agent": req.agent_name,
+            "action": req.action,
+            "channel": req.channel,
+            "details": req.payload,
+        },
+        payload_hash=payload_hash,
+    )
+    return {
+        "status": "PENDING",
+        "task_id": task_id,
+        "payload_hash": payload_hash,
+        "message": "Action paused awaiting human authorization.",
+    }
+
+
+@router.post("/v1/task/{task_id}/verify-interlock")
+async def verify_payload_interlock(task_id: str, req: InterlockVerifyRequest):
+    """Verifies that the execution payload matches the immutable ledger SHA-256 hash."""
+    record = get_latest_task_status(task_id)
+    if not record:
+        raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found")
+
+    expected_hash = record.get("payload_hash")
+    actual_hash = compute_payload_hash(req.payload)
+    verified = bool(expected_hash and actual_hash == expected_hash)
+
+    return {
+        "task_id": task_id,
+        "status": record.get("status"),
+        "verified": verified,
+        "expected_hash": expected_hash,
+        "actual_hash": actual_hash,
+        "reason": (
+            "Payload integrity guaranteed. Safe to execute."
+            if verified
+            else "Payload hash mismatch! Semantic drift or tampering detected."
+        ),
+    }

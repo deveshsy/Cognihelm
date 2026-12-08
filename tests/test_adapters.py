@@ -76,10 +76,14 @@ def test_teams_post_callback(mock_append, mock_get_status, mock_is_resolved, cli
         }
     }
 
+    import jwt as pyjwt
+    import time as pytime
+    token = pyjwt.encode({"aud": "test", "exp": int(pytime.time()) + 300}, "secret", algorithm="HS256")
+
     response = client.post(
         "/v1/webhooks/teams-callback",
         json=payload,
-        headers={"Authorization": "Bearer test_teams_jwt_token"}
+        headers={"Authorization": f"Bearer {token}"}
     )
 
     assert response.status_code == 200
@@ -195,4 +199,127 @@ def test_slack_post_callback_invalid_signature(mock_append, mock_get_status, moc
 
     assert response.status_code == 403
     assert response.json() == {"detail": "Invalid signature"}
+
+
+@patch("src.api.routes.is_task_resolved")
+@patch("src.api.routes.get_latest_task_status")
+@patch("src.api.routes.append_ledger_entry")
+def test_discord_post_callback_ed25519(mock_append, mock_get_status, mock_is_resolved, client):
+    """Verifies Discord Ed25519 signature verification and payload extraction."""
+    import hashlib
+    import json
+    import time
+    from nacl.signing import SigningKey
+
+    mock_is_resolved.return_value = False
+    mock_get_status.return_value = {"payload_hash": "mocked_discord_hash"}
+
+    payload = {
+        "type": 3,
+        "data": {"custom_id": "approve_task-discord-11"},
+        "member": {"user": {"username": "discord_auditor", "id": "D999"}},
+    }
+    body_bytes = json.dumps(payload).encode("utf-8")
+    ts = str(int(time.time()))
+    sk = SigningKey(hashlib.sha256(b"cognihelm-test-discord").digest())
+    sig_hex = sk.sign(ts.encode("utf-8") + body_bytes).signature.hex()
+
+    response = client.post(
+        "/v1/webhooks/discord-callback",
+        content=body_bytes,
+        headers={
+            "Content-Type": "application/json",
+            "X-Signature-Ed25519": sig_hex,
+            "X-Signature-Timestamp": ts,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "processed",
+        "task_id": "task-discord-11",
+        "decision": "APPROVED",
+    }
+    mock_append.assert_called_once()
+
+
+def test_discord_post_callback_invalid_signature(client):
+    """Verifies Discord rejects forged Ed25519 signatures with 401."""
+    response = client.post(
+        "/v1/webhooks/discord-callback",
+        json={"type": 3, "data": {"custom_id": "approve_x"}},
+        headers={
+            "X-Signature-Ed25519": "00" * 64,
+            "X-Signature-Timestamp": "1700000000",
+        },
+    )
+    assert response.status_code == 401
+
+
+@patch("src.api.routes.is_task_resolved")
+@patch("src.api.routes.get_latest_task_status")
+@patch("src.api.routes.append_ledger_entry")
+def test_whatsapp_post_callback_hmac(mock_append, mock_get_status, mock_is_resolved, client):
+    """Verifies WhatsApp POST HMAC-SHA256 signature verification."""
+    import hashlib
+    import hmac
+    import json
+
+    mock_is_resolved.return_value = False
+    mock_get_status.return_value = {"payload_hash": "mocked_wa_hash"}
+
+    payload = {
+        "entry": [
+            {
+                "changes": [
+                    {
+                        "value": {
+                            "messages": [
+                                {
+                                    "from": "15551234567",
+                                    "interactive": {
+                                        "button_reply": {"id": "reject_task-wa-22"}
+                                    },
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+    body_bytes = json.dumps(payload).encode("utf-8")
+    sig = "sha256=" + hmac.new(b"test_whatsapp_secret", body_bytes, hashlib.sha256).hexdigest()
+
+    response = client.post(
+        "/v1/webhooks/whatsapp-callback",
+        content=body_bytes,
+        headers={"Content-Type": "application/json", "X-Hub-Signature-256": sig},
+    )
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "processed",
+        "task_id": "task-wa-22",
+        "decision": "REJECTED",
+    }
+
+
+def test_teams_invalid_jwt_rejected(client):
+    """Verifies Teams rejects malformed JWTs with 401."""
+    response = client.post(
+        "/v1/webhooks/teams-callback",
+        json={"value": {"task_id": "t1", "action": "approve"}},
+        headers={"Authorization": "Bearer not-a-jwt"},
+    )
+    assert response.status_code == 401
+
+
+def test_telegram_invalid_secret_rejected(client):
+    """Verifies Telegram rejects invalid secret tokens with 401."""
+    response = client.post(
+        "/v1/webhooks/telegram-callback",
+        json={"callback_query": {"data": "approve_t1", "from": {"id": 1}}},
+        headers={"X-Telegram-Bot-Api-Secret-Token": "wrong_token"},
+    )
+    assert response.status_code == 401
+
 
